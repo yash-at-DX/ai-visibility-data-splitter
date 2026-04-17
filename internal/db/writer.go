@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS %s.%s (
   client_rank   INT NULL,
   search_volume INT NULL,
   category      VARCHAR(512) NULL,
+  intent      VARCHAR(512) NULL,
   source        VARCHAR(255)%s,
   date          DATE NOT NULL,
   created_at    DATETIME NOT NULL,
@@ -40,8 +41,8 @@ func InsertRows(conn *sql.DB, schema, table string, rows []domain.ResultRow, cfg
 	}
 
 	// id is AUTO_INCREMENT — omit from INSERT, let DB assign it
-	cols := "prompt_id, prompt, client_url, client_rank, search_volume, category, source"
-	ph := "?, ?, ?, ?, ?, ?, ?"
+	cols := "prompt_id, prompt, client_url, client_rank, search_volume, category, intent, source"
+	ph := "?, ?, ?, ?, ?, ?, ?, ?"
 	for i := 1; i <= cfg.MaxCompetitors; i++ {
 		cols += fmt.Sprintf(", competitor_url%d, competitor_rank%d", i, i)
 		ph += ", ?, ?"
@@ -60,7 +61,7 @@ func InsertRows(conn *sql.DB, schema, table string, rows []domain.ResultRow, cfg
 		args := []interface{}{
 			r.PromptID, r.Prompt,
 			r.ClientURL, r.ClientRank,
-			r.SearchVolume, r.Category, r.Source,
+			r.SearchVolume, r.Category, r.Intent, r.Source,
 		}
 		for _, c := range r.Competitors {
 			args = append(args, c.URL, c.Rank)

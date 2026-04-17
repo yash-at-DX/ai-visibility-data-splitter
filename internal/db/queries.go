@@ -51,6 +51,7 @@ type VisRow struct {
 	ID           int64
 	Query        string
 	Category     sql.NullString
+	Intent       sql.NullString
 	Source       string
 	Links        []string
 	SearchVolume sql.NullInt64
@@ -63,6 +64,7 @@ func LoadVisibilityRows(conn *sql.DB, projectID string) ([]VisRow, error) {
 	q := `
 		SELECT id, query,
 		       category, COALESCE(source,''),
+		       intent, COALESCE(source,''),
 		       COALESCE(internal_links,'[]'),
 		       search_volume, created_at
 		FROM ai_visibility
@@ -79,7 +81,7 @@ func LoadVisibilityRows(conn *sql.DB, projectID string) ([]VisRow, error) {
 	for rows.Next() {
 		var r VisRow
 		var linksJSON string
-		if err := rows.Scan(&r.ID, &r.Query, &r.Category, &r.Source,
+		if err := rows.Scan(&r.ID, &r.Query, &r.Category, &r.Intent, &r.Source,
 			&linksJSON, &r.SearchVolume, &r.CreatedAt); err != nil {
 			return nil, err
 		}

@@ -25,6 +25,7 @@ type ResultRow struct {
 	ClientRank   *int
 	SearchVolume sql.NullInt64
 	Category     sql.NullString
+	Intent       sql.NullString
 	Source       string
 	Competitors  []CompetitorResult
 	CreatedAt    time.Time

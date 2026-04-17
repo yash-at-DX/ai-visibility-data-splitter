@@ -108,6 +108,7 @@ func (p *Processor) buildRows(project domain.Project) ([]domain.ResultRow, error
 			ClientRank:   clientRank,
 			SearchVolume: v.SearchVolume,
 			Category:     v.Category,
+			Intent:       v.Category,
 			Source:       v.Source,
 			Competitors:  comps,
 			CreatedAt:    v.CreatedAt,
