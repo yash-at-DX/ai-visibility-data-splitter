@@ -28,6 +28,7 @@ type ResultRow struct {
 	Intent       sql.NullString
 	Source       string
 	Competitors  []CompetitorResult
+	Date         time.Time
 	CreatedAt    time.Time
 }
 

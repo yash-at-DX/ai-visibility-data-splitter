@@ -63,8 +63,9 @@ type VisRow struct {
 func LoadVisibilityRows(conn *sql.DB, projectID string) ([]VisRow, error) {
 	q := `
 		SELECT id, query,
-		       category, COALESCE(source,''),
-		       intent, COALESCE(source,''),
+		       category,		       
+			   intent,
+			    COALESCE(source,''),
 		       COALESCE(internal_links,'[]'),
 		       search_volume, created_at
 		FROM ai_visibility

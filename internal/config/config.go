@@ -32,10 +32,16 @@ type Config struct {
 }
 
 func Default() Config {
-	err := godotenv.Load()
-	if err != nil {
-		fmt.Println("No env file to load config from")
+	if envFile := os.Getenv("ENV_FILE"); envFile != "" {
+		if err := godotenv.Overload(envFile); err != nil {
+			fmt.Printf("failed to load env file %q: %v\n", envFile, err)
+		}
+	} else {
+		if err := godotenv.Overload(); err != nil {
+			fmt.Println("No env file to load config from")
+		}
 	}
+
 	maxCompStr := os.Getenv("MAX_COMPETITORS")
 	processAllProjectsStr := os.Getenv("PROCESS_ALL_PROJECTS")
 
