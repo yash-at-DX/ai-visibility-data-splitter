@@ -27,6 +27,7 @@ type ResultRow struct {
 	Category     sql.NullString
 	Intent       sql.NullString
 	Source       string
+	Content      sql.NullString
 	Competitors  []CompetitorResult
 	Date         time.Time
 	CreatedAt    time.Time

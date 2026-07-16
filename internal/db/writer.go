@@ -23,16 +23,24 @@ CREATE TABLE IF NOT EXISTS %s.%s (
   client_rank   INT NULL,
   search_volume INT NULL,
   category      VARCHAR(512) NULL,
-  intent      VARCHAR(512) NULL,
+  intent        VARCHAR(512) NULL,
   source        VARCHAR(255)%s,
+  content       LONGTEXT NULL,
   date          DATE NOT NULL,
   created_at    DATETIME NOT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_prompt_date (prompt_id, date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;`, schema, table, compCols)
 
-	_, err := conn.Exec(ddl)
-	return err
+	if _, err := conn.Exec(ddl); err != nil {
+		return err
+	}
+
+	// Safe migration: add content to tables created before this column existed.
+	_, _ = conn.Exec(fmt.Sprintf(
+		"ALTER TABLE %s.%s ADD COLUMN content LONGTEXT NULL", schema, table))
+
+	return nil
 }
 
 func InsertRows(conn *sql.DB, schema, table string, rows []domain.ResultRow, cfg config.Config) error {
@@ -47,8 +55,8 @@ func InsertRows(conn *sql.DB, schema, table string, rows []domain.ResultRow, cfg
 		cols += fmt.Sprintf(", competitor_url%d, competitor_rank%d", i, i)
 		ph += ", ?, ?"
 	}
-	cols += ", date, created_at"
-	ph += ", CURDATE(), NOW()"
+	cols += ", content, date, created_at"
+	ph += ", ?, CURDATE(), NOW()"
 
 	stmt, err := conn.Prepare(fmt.Sprintf(
 		"INSERT IGNORE INTO %s.%s (%s) VALUES (%s)", schema, table, cols, ph))
@@ -66,6 +74,7 @@ func InsertRows(conn *sql.DB, schema, table string, rows []domain.ResultRow, cfg
 		for _, c := range r.Competitors {
 			args = append(args, c.URL, c.Rank)
 		}
+		args = append(args, r.Content)
 
 		if _, err := stmt.Exec(args...); err != nil {
 			return fmt.Errorf("insert prompt_id=%d: %w", r.PromptID, err)

@@ -110,6 +110,7 @@ func (p *Processor) buildRows(project domain.Project) ([]domain.ResultRow, error
 			Category:     v.Category,
 			Intent:       v.Category,
 			Source:       v.Source,
+			Content:      v.Content,
 			Competitors:  comps,
 			CreatedAt:    v.CreatedAt,
 		})
